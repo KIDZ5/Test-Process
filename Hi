@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Manga HTML Engine for Blogger</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --surface-base: #0b0f19;
+            --surface-card: #151b2c;
+            --surface-input: #1e2640;
+            --border-primary: #2d3755;
+            --brand-primary: #6366f1;
+            --brand-secondary: #ec4899;
+            --text-title: #f8fafc;
+            --text-body: #94a3b8;
+            --text-success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', 'Sarabun', sans-serif;
+            background-color: var(--surface-base);
+            color: var(--text-body);
+            padding: 60px 20px;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .app-header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--text-title);
+            letter-spacing: -0.05em;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #a5b4fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .app-header p {
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            color: var(--text-body);
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .panel {
+            background-color: var(--surface-card);
+            border: 1px solid var(--border-primary);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        .field-group {
+            margin-bottom: 24px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-title);
+            margin-bottom: 10px;
+        }
+
+        .field-input {
+            width: 100%;
+            background-color: var(--surface-input);
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            padding: 14px 18px;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .field-input:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        textarea.field-input {
+            min-height: 180px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .control-row {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 28px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            gap: 10px;
+        }
+
+        .btn-engine {
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-engine:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-action {
+            background-color: #1e293b;
+            color: var(--text-title);
+            border: 1px solid var(--border-primary);
+        }
+
+        .btn-action:hover {
+            background-color: #334155;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .status-container {
+            margin-top: 20px;
+            padding: 14px 20px;
+            border-radius: 8px;
+            background-color: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--text-success);
+            font-size: 0.9rem;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .svg-icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+            padding: 18px;
+            background-color: rgba(0,0,0,0.15);
+            border-radius: 8px;
+            border: 1px solid var(--border-primary);
+        }
+
+        .option-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: var(--text-title);
+        }
+
+        .option-checkbox input {
+            accent-color: var(--brand-primary);
+            width: 16px;
+            height: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header class="app-header">
+        <h1>Enterprise Manga HTML Engine</h1>
+        <p>สถาปัตยกรรมการแปลงโค้ดมังงะขั้นสูง ป้องกันโครงสร้างธีมพัง และควบคุมความเสถียรของภาษาไทยและรูปภาพแบบ 100%</p>
+    </header>
+
+    <main class="workspace-grid">
+        <section class="panel">
+            <div class="field-group">
+                <label for="inputBaseUrl" class="field-label">Domain Website Source (Absolute Base URL)</label>
+                <input type="url" id="inputBaseUrl" class="field-input" value="https://thebullyproject.com" placeholder="https://example.com">
+            </div>
+
+            <div class="options-grid">
+                <label class="option-checkbox">
+                    <input type="checkbox" id="optFailover" checked>
+                    เปิดใช้ระบบสำรองอัตโนมัติ (Failover Mode)
+                </label>
+                <label class="option-checkbox">
+                    <input type="checkbox" id="optStrictStyle" checked>
+                    เปิดใช้สไตล์ตัดขาดธีมหลัก (Strict Style Isolation)
+                </label>
+                <label class="option-checkbox">
+                    <input type="checkbox" id="optDynamicPadding" checked>
+                    ตรวจสอบความยาวเลขหน้าอัตโนมัติ (Smart Padding)
+                </label>
+            </div>
+
+            <div class="field-group">
+                <label for="inputSourceHtml" class="field-label">Source HTML Input Code</label>
+                <textarea id="inputSourceHtml" class="field-input" placeholder="วางโค้ดโครงสร้างที่ได้จากการคัดลอกที่นี่..."></textarea>
+            </div>
+
+            <div class="control-row">
+                <button type="button" id="executeTransform" class="btn btn-engine">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm-6 8c0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 9.03 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3c-3.31 0-6-2.69-6-6z"/></svg>
+                    คอมไพล์และประมวลผลระบบ
+                </button>
+                <button type="button" id="copyToClipboard" class="btn btn-action" disabled>
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+                    คัดลอกโค้ดสากล
+                </button>
+            </div>
+
+            <div id="statusAlert" class="status-container">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                <span id="statusMessage">Engine Compiled Successfully.</span>
+            </div>
+
+            <div class="field-group" style="margin-top: 30px;">
+                <label for="outputFinalHtml" class="field-label">Production-Ready Blogger HTML Output</label>
+                <textarea id="outputFinalHtml" class="field-input" readonly placeholder="โค้ดฝั่งผลลัพธ์ที่เสถียรที่สุดจะปรากฏขึ้นที่นี่..."></textarea>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    document.getElementById('executeTransform').addEventListener('click', function() {
+        const sourceHtml = document.getElementById('inputSourceHtml').value;
+        let baseUrl = document.getElementById('inputBaseUrl').value.trim().replace(/\/+$/, '');
+        
+        if (!sourceHtml) {
+            alert('โปรดป้อนข้อมูลโค้ดโครงสร้างที่คัดลอกมา');
+            return;
+        }
+
+        // ประมวลผลผ่านระดับ DOM Core เพื่อรักษาความสมบูรณ์ของโครงสร้างสระภาษาไทยแบบ UTF-8 100%
+        const domParser = new DOMParser();
+        const parsedDoc = domParser.parseFromString(sourceHtml, 'text/html');
+        const imgElements = parsedDoc.querySelectorAll('img');
+
+        if (imgElements.length === 0) {
+            alert('ไม่พบอินสแตนซ์คลาสรูปภาพภายในระบบ');
+            return;
+        }
+
+        let validatedBaseUrl = '';
+        for (let img of imgElements) {
+            const currentSrc = img.getAttribute('src') || '';
+            if (currentSrc && !currentSrc.includes('icon.jpg') && !currentSrc.includes('scroll-down')) {
+                validatedBaseUrl = currentSrc;
+                break;
+            }
+        }
+
+        let urlPatternPrefix = '';
+        let initialPageNum = 1;
+        let paddedLength = 1;
+        let detectedExtension = '.jpg';
+        let isPatternIdentified = false;
+
+        if (validatedBaseUrl) {
+            // ค้นหารูปแบบไฟล์และส่วนขยายทั้งหมดในโลกแบบ Dynamic Web-Standard
+            const syntaxRegex = /(.*?)(\d+)(\.[a-zA-Z0-9]+)(?:\?.*)?$/;
+            const matchResult = validatedBaseUrl.match(syntaxRegex);
+            if (matchResult) {
+                urlPatternPrefix = matchResult[1];
+                const numericString = matchResult[2];
+                initialPageNum = parseInt(numericString, 10);
+                paddedLength = document.getElementById('optDynamicPadding').checked ? numericString.length : 1;
+                detectedExtension = matchResult[3];
+                isPatternIdentified = true;
+            }
+        }
+
+        // Strict Style Isolation Wrapper: ป้องกันผลกระทบจาก CSS ภายนอกของธีมบล็อกทุกประเภท
+        const enableStrict = document.getElementById('optStrictStyle').checked;
+        const wrapperStyles = enableStrict 
+            ? 'display: block !important; flex-direction: column !important; align-items: center !important; width: 100% !important; max-width: 100% !important; min-width: 100% !important; background-color: #1a1a1a !important; padding: 0 !important; margin: 0 auto !important; clear: both !important; position: relative !important; float: none !important;'
+            : 'text-align: center; background-color: #1a1a1a; padding: 0; margin: 0 auto; max-width: 100%; display: block;';
+
+        let compiledOutput = `<div class="premium-manga-viewport" style="${wrapperStyles}">\n`;
+
+        imgElements.forEach((img, iterator) => {
+            let evaluatedSrc = '';
+            let rawSrc = img.getAttribute('src') || '';
+
+            // ทำความสะอาดค่า Proxy เดิมที่อาจตกค้างมาจากการดึงข้อมูล
+            if (rawSrc.includes('images.weserv.nl/?url=')) {
+                const extraction = rawSrc.split('url=')[1];
+                if (extraction) rawSrc = decodeURIComponent(extraction.split('&')[0]);
+            }
+
+            // คำนวณรหัสหน้าด้วยระบบคณิตศาสตร์กรณีเกิด Lazy Asset ล้มเหลว
+            if ((rawSrc.includes('icon.jpg') || !rawSrc) && isPatternIdentified) {
+                const computedIndex = initialPageNum + iterator;
+                const paddedIndex = String(computedIndex).padStart(paddedLength, '0');
+                evaluatedSrc = urlPatternPrefix + paddedIndex + detectedExtension;
+            } else {
+                evaluatedSrc = rawSrc;
+            }
+
+            // แปลง Relative Path สู่ Absolute Web URL
+            if (evaluatedSrc.startsWith('/')) {
+                evaluatedSrc = baseUrl + evaluatedSrc;
+            } else if (!evaluatedSrc.startsWith('http://') && !evaluatedSrc.startsWith('https://')) {
+                evaluatedSrc = baseUrl + '/' + evaluatedSrc;
+            }
+
+            // ระบบกระจายเส้นทางแบบสลับสับเปลี่ยนเพื่อหลีกเลี่ยงการบล็อกจากเครือข่ายความปลอดภัยขั้นสูง (Failover System)
+            let highAvailabilitySrc = `https://images.weserv.nl/?url=${encodeURIComponent(evaluatedSrc)}`;
+            if (document.getElementById('optFailover').checked && iterator % 2 === 1) {
+                // หากหน้าเป็นเลขคี่ จะสลับไปวิ่งผ่าน เครือข่ายสำรองของ WordPress Core (Photon Global Proxy) เพื่อแชร์ทราฟฟิกไม่ให้โดนบล็อก
+                highAvailabilitySrc = `https://i0.wp.com/${evaluatedSrc.replace(/^https?:\/\//, '')}`;
+            }
+
+            const semanticAlt = img.getAttribute('alt') || `manga-view-layer-${iterator}`;
+            
+            // ใช้ Image Style Reset ระดับสูงสุดเพื่อป้องกันสไตล์ของบล็อกเลเอาต์เบียดภาพจนแคบ
+            const imageIsolationRule = 'width: 100% !important; max-width: 100% !important; min-width: 100% !important; height: auto !important; display: block !important; margin: 0 auto !important; padding: 0 !important; border: none !important; opacity: 1 !important; visibility: visible !important; position: static !important;';
+
+            compiledOutput += `  <img src="${highAvailabilitySrc}" alt="${semanticAlt}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='https://images.weserv.nl/?url=${encodeURIComponent(evaluatedSrc)}';" style="${imageIsolationRule}" loading="lazy" />\n`;
+        });
+
+        compiledOutput += '</div>';
+
+        // พ่นค่าสู่ TextArea โดยตรงโดยใช้คุณสมบัติ Value เพื่อล็อกค่า UTF-8 ของอักขระไทย ไม่ให้บิดเบี้ยว
+        document.getElementById('outputFinalHtml').value = compiledOutput;
+        document.getElementById('copyToClipboard').removeAttribute('disabled');
+        
+        const alertBox = document.getElementById('statusAlert');
+        alertBox.style.display = 'flex';
+        document.getElementById('statusMessage').innerText = 'สถาปัตยกรรมโค้ดคอมไพล์สำเร็จ: ผสานระบบโครงข่ายสำรอง Multi-Proxy และเปิดใช้ระบบ Isolated CSS เรียบร้อยแล้ว';
+    });
+
+    document.getElementById('copyToClipboard').addEventListener('click', function() {
+        const outputField = document.getElementById('outputFinalHtml');
+        outputField.select();
+        navigator.clipboard.writeText(outputField.value).then(() => {
+            document.getElementById('statusMessage').innerText = 'คัดลอกโค้ดสากลไปยัง Clipboard สำเร็จเรียบร้อย!';
+        });
+    });
+</script>
+
+</body>
+</html>
